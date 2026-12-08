@@ -4,6 +4,8 @@ import { useState } from "react"
 function Home() {
     const [studyTime, setStudyTime] = useState("00:25");
     const [breakTime, setBreakTime] = useState("00:05");
+    const [isRunning, setIsRunning] = useState(false);
+    const [noOfCycles, setNoOfCycles] = useState(0);
     return (
     <div className="flex flex-wrap justify-center bg-gray-700">
         <div>
