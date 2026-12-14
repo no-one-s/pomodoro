@@ -20,6 +20,8 @@ export default function Clock({
     setIsRunning,
     noOfCycles,
     setNoOfCycles,
+    isStarted,
+    setIsStarted,
 }) {
     const [phase, setPhase] = useState("focus");
     const [remainingSeconds, setRemainingSeconds] = useState(() => toSeconds(studyTime));
@@ -60,8 +62,9 @@ export default function Clock({
         return () => window.clearInterval(intervalId);
     }, [isRunning, studyTime, breakTime, setNoOfCycles]);
 
-    function resetClock() {
+    function endSession() {
         setIsRunning(false);
+        setIsStarted(false);
         setPhase("focus");
         setRemainingSeconds(toSeconds(studyTime));
         timerState.current = { phase: "focus", remainingSeconds: toSeconds(studyTime) };
@@ -106,6 +109,7 @@ export default function Clock({
             <div className="timer-actions">
                 <button
                     className="timer-button primary"
+                    disabled={!isStarted}
                     onClick={() => setIsRunning(!isRunning)}
                     type="button"
                 >
@@ -126,15 +130,15 @@ export default function Clock({
                     )}
                 </button>
                 <button
-                    className="timer-button secondary"
-                    onClick={resetClock}
+                    className="timer-button secondary end-session-button"
+                    disabled={!isStarted}
+                    onClick={endSession}
                     type="button"
-                    aria-label="Reset timer"
-                    title="Reset timer"
+                    aria-label="End session"
+                    title="End session"
                 >
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M5 8a8 8 0 1 1-1 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                        <path d="M5 4v4h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
                     </svg>
                 </button>
             </div>

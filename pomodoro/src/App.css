@@ -444,6 +444,29 @@
   background: #e9e5df;
 }
 
+.timer-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+  box-shadow: none;
+  transform: none;
+}
+
+.timer-button.primary:disabled:hover {
+  color: #fff;
+  background: #292c32;
+  transform: none;
+}
+
+.timer-button.secondary:disabled:hover {
+  color: #747880;
+  background: #f1eee9;
+  transform: none;
+}
+
+.end-session-button {
+  width: 52px;
+}
+
 .timer-button:focus-visible,
 .start-button:focus-visible,
 .time-input:focus-visible {

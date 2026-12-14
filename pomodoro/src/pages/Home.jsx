@@ -6,6 +6,8 @@ function Home() {
     const [breakTime, setBreakTime] = useState("00:05:00");
     const [isRunning, setIsRunning] = useState(false);
     const [noOfCycles, setNoOfCycles] = useState(0);
+    const [isStarted, setIsStarted] = useState(false);   
+
 
     return (
         <main className="app-shell">
@@ -40,6 +42,7 @@ function Home() {
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 setIsRunning(true);
+                                setIsStarted(true);
                             }}
                         >
                             <div className="setup-heading">
@@ -60,7 +63,7 @@ function Home() {
                                         Focus
                                     </span>
                                     <input
-                                        className="time-input"
+                                        className="time-input [&::-webkit-calendar-picker-indicator]:hidden"
                                         type="time"
                                         id="study-time"
                                         min="00:10:00"
@@ -82,7 +85,7 @@ function Home() {
                                         Break
                                     </span>
                                     <input
-                                        className="time-input"
+                                        className="time-input [&::-webkit-calendar-picker-indicator]:hidden"
                                         type="time"
                                         id="break-time"
                                         min="00:00:00"
@@ -96,7 +99,7 @@ function Home() {
                                 </label>
                             </div>
 
-                            <button className="start-button" type="submit" disabled={isRunning}>
+                            <button className="start-button" type="submit" disabled={isRunning} >
                                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                     <path d="m9 7 8 5-8 5V7Z" fill="currentColor" />
                                 </svg>
@@ -113,6 +116,8 @@ function Home() {
                         setIsRunning={setIsRunning}
                         noOfCycles={noOfCycles}
                         setNoOfCycles={setNoOfCycles}
+                        isStarted={isStarted}
+                        setIsStarted={setIsStarted}
                     />
                 </div>
             </div>
