@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import Clock from "../components/Clock";
 
 function Home() {
@@ -26,6 +27,10 @@ function Home() {
                         <span className="status-dot" aria-hidden="true" />
                         Your focus space
                     </div>
+                    <nav className="topbar-auth" aria-label="Account">
+                        <Link className="topbar-login" to="/login">Log in</Link>
+                        <Link className="topbar-signup" to="/signup">Sign up</Link>
+                    </nav>
                 </header>
 
                 <div className="hero">
