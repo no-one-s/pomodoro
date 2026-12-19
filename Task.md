@@ -1,8 +1,8 @@
 
-# version: 0.1.0:
+# version: 0.1.0
 
-- add react router
-- add signup/login page
+- add react router DONE
+- add signup/login page DONE
 - add long break and short break timers
 - add funtionality to automatically set duration of break and study according to total available time user have
 - add signout functionality

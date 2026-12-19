@@ -1,21 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-
-function toSeconds(time) {
-    const [hours, minutes, seconds] = time.split(":").map(Number);
-    return Math.max(1, hours * 3600 + minutes * 60 + seconds);
-}
-
-function formatTime(totalSeconds) {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor(totalSeconds/60 % 60);
-    const seconds = totalSeconds % 60;
-
-    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
+import { formatSecondsAsTime, parseTimeToSeconds } from "../utils/time";
 
 export default function Clock({
     studyTime,
     breakTime,
+    longBreakTime = breakTime,
+    breakMode = "single",
     isRunning,
     setIsRunning,
     noOfCycles,
@@ -24,12 +14,14 @@ export default function Clock({
     setIsStarted,
 }) {
     const [phase, setPhase] = useState("focus");
-    const [remainingSeconds, setRemainingSeconds] = useState(() => toSeconds(studyTime));
-    const timerState = useRef({ phase, remainingSeconds });
+    const [shortBreaksCompleted, setShortBreaksCompleted] = useState(0);
+    const [remainingSeconds, setRemainingSeconds] = useState(() => parseTimeToSeconds(studyTime));
+    const timerState = useRef({ phase, remainingSeconds, shortBreaksCompleted });
+    const shortBreaksBeforeLong = parseTimeToSeconds(studyTime) < 3600 ? 3 : 2;
 
     useEffect(() => {
-        timerState.current = { phase, remainingSeconds };
-    }, [phase, remainingSeconds]);
+        timerState.current = { phase, remainingSeconds, shortBreaksCompleted };
+    }, [phase, remainingSeconds, shortBreaksCompleted]);
 
     useEffect(() => {
         if (!isRunning) {
@@ -47,41 +39,77 @@ export default function Clock({
             }
 
             if (current.phase === "focus") {
-                const nextSeconds = toSeconds(breakTime);
-                timerState.current = { phase: "break", remainingSeconds: nextSeconds };
-                setPhase("break");
+                const nextPhase = breakMode === "single"
+                    ? "break"
+                    : current.shortBreaksCompleted < shortBreaksBeforeLong
+                        ? "shortBreak"
+                        : "longBreak";
+                const nextSeconds = nextPhase === "longBreak"
+                    ? parseTimeToSeconds(longBreakTime)
+                    : parseTimeToSeconds(breakTime);
+                timerState.current = { ...current, phase: nextPhase, remainingSeconds: nextSeconds };
+                setPhase(nextPhase);
                 setRemainingSeconds(nextSeconds);
             } else {
-                const nextSeconds = toSeconds(studyTime);
-                timerState.current = { phase: "focus", remainingSeconds: nextSeconds };
+                const nextSeconds = parseTimeToSeconds(studyTime);
+                const nextShortBreaksCompleted = breakMode === "single"
+                    ? current.shortBreaksCompleted
+                    : current.phase === "shortBreak"
+                        ? current.shortBreaksCompleted + 1
+                        : current.phase === "longBreak"
+                            ? 0
+                            : current.shortBreaksCompleted;
+                timerState.current = {
+                    phase: "focus",
+                    remainingSeconds: nextSeconds,
+                    shortBreaksCompleted: nextShortBreaksCompleted
+                };
                 setPhase("focus");
                 setRemainingSeconds(nextSeconds);
+                setShortBreaksCompleted(nextShortBreaksCompleted);
                 setNoOfCycles((cycles) => cycles + 1);
             }
         }, 1000);
         return () => window.clearInterval(intervalId);
-    }, [isRunning, studyTime, breakTime, setNoOfCycles]);
+    }, [isRunning, studyTime, breakTime, longBreakTime, breakMode, shortBreaksBeforeLong, setNoOfCycles]);
 
     function endSession() {
         setIsRunning(false);
         setIsStarted(false);
         setPhase("focus");
-        setRemainingSeconds(toSeconds(studyTime));
-        timerState.current = { phase: "focus", remainingSeconds: toSeconds(studyTime) };
+        setShortBreaksCompleted(0);
+        setRemainingSeconds(parseTimeToSeconds(studyTime));
+        timerState.current = {
+            phase: "focus",
+            remainingSeconds: parseTimeToSeconds(studyTime),
+            shortBreaksCompleted: 0
+        };
         setNoOfCycles(0);
     }
 
     const isFocus = phase === "focus";
-    const phaseDuration = toSeconds(isFocus ? studyTime : breakTime);
+    const isLongBreak = phase === "longBreak";
+    const isBreak = !isFocus;
+    const phaseDuration = isFocus
+        ? parseTimeToSeconds(studyTime)
+        : isLongBreak
+            ? parseTimeToSeconds(longBreakTime)
+            : parseTimeToSeconds(breakTime);
     const progress = Math.max(0, Math.min(1, remainingSeconds / phaseDuration));
     const progressDegrees = progress * 360;
 
     return (
         <section className="timer-card" aria-label="Pomodoro timer">
             <div className="timer-topline">
-                <div className={`phase ${isFocus ? "" : "break"}`}>
+                <div className={`phase ${isBreak ? "break" : ""}`}>
                     <span className="phase-dot" aria-hidden="true" />
-                    {isFocus ? "Focus session" : "Break time"}
+                    {isFocus
+                        ? "Focus session"
+                        : isLongBreak
+                            ? "Long break"
+                            : phase === "shortBreak"
+                                ? "Short break"
+                                : "Break time"}
                 </div>
                 <span className="cycle-count" aria-live="polite">
                     {noOfCycles} {noOfCycles === 1 ? "cycle" : "cycles"} completed
@@ -89,7 +117,7 @@ export default function Clock({
             </div>
 
             <div
-                className={`timer-ring ${isFocus ? "" : "break"}`}
+                className={`timer-ring ${isBreak ? "break" : ""}`}
                 style={{ "--progress": `${progressDegrees}deg` }}
             >
                 <div className="timer-ring-inner">
@@ -98,7 +126,7 @@ export default function Clock({
                         role="timer"
                         aria-live="off"
                     >
-                        {formatTime(remainingSeconds)}
+                        {formatSecondsAsTime(remainingSeconds)}
                     </p>
                     <span className="timer-caption">
                         {isRunning ? "In progress" : "Ready when you are"}
