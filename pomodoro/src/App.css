@@ -453,6 +453,13 @@
   opacity: 0.6;
 }
 
+.phase-sound-error {
+  margin: 10px 0 0;
+  color: #9c3126;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
 .break-schedule-description {
   padding: 8px 0 0 4px;
   margin: -4px 0 12px;

@@ -4,9 +4,9 @@
 - add react router DONE
 - add signup/login page DONE
 - add long break and short break timers DONE
-- add funtionality to automatically set duration of break and study according to total available time user have
+- add funtionality to automatically set duration of break and study according to total available time user have POSTPOND FOR NOW
 - add signout functionality DONE
-- add sounds
+- add sounds    DONE
 
 to do these tasks, you can follow these steps:
 

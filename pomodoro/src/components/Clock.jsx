@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { formatSecondsAsTime, parseTimeToSeconds } from "../utils/time";
+import { playTransitionSound } from "../utils/transitionSound";
 
 export default function Clock({
     studyTime,
@@ -12,6 +13,7 @@ export default function Clock({
     setNoOfCycles,
     isStarted,
     setIsStarted,
+    enableTransitionSound,
 }) {
     const [phase, setPhase] = useState("focus");
     const [shortBreaksCompleted, setShortBreaksCompleted] = useState(0);
@@ -39,6 +41,7 @@ export default function Clock({
             }
 
             if (current.phase === "focus") {
+                playTransitionSound();
                 const nextPhase = breakMode === "single"
                     ? "break"
                     : current.shortBreaksCompleted < shortBreaksBeforeLong
@@ -51,6 +54,7 @@ export default function Clock({
                 setPhase(nextPhase);
                 setRemainingSeconds(nextSeconds);
             } else {
+                playTransitionSound();
                 const nextSeconds = parseTimeToSeconds(studyTime);
                 const nextShortBreaksCompleted = breakMode === "single"
                     ? current.shortBreaksCompleted
@@ -138,7 +142,15 @@ export default function Clock({
                 <button
                     className="timer-button primary"
                     disabled={!isStarted}
-                    onClick={() => setIsRunning(!isRunning)}
+                    onClick={() => {
+                        if (isRunning) {
+                            setIsRunning(false);
+                            return;
+                        }
+
+                        enableTransitionSound();
+                        setIsRunning(true);
+                    }}
                     type="button"
                 >
                     {isRunning ? (

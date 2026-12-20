@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import Clock from "../components/Clock";
 import { useAuth } from "../context/AuthContext";
 import { formatSecondsAsTime, parseTimeToSeconds } from "../utils/time";
+import { activateTransitionSound } from "../utils/transitionSound";
 
 function Home() {
     const { isAuthenticated, loading: authLoading, logout, user } = useAuth();
@@ -15,6 +16,7 @@ function Home() {
     const [isRunning, setIsRunning] = useState(false);
     const [noOfCycles, setNoOfCycles] = useState(0);
     const [isStarted, setIsStarted] = useState(false);
+    const [transitionSoundError, setTransitionSoundError] = useState("");
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const [isProfileMenuPinned, setIsProfileMenuPinned] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -22,6 +24,16 @@ function Home() {
     const profileMenuRef = useRef(null);
     const minimumLongBreakTime = formatSecondsAsTime(parseTimeToSeconds(breakTime) * 2);
     const showLongBreakDetails = isLongBreakHovered || isLongBreakFocused;
+
+    function enableTransitionSound() {
+        setTransitionSoundError("");
+        void activateTransitionSound().catch((error) => {
+            console.error("Unable to activate the timer transition sound.", error);
+            setTransitionSoundError(
+                "Transition sound is unavailable. The timer will continue without sound."
+            );
+        });
+    }
 
     useEffect(() => {
         if (!isProfileMenuOpen) {
@@ -226,6 +238,7 @@ function Home() {
                             className="setup-card"
                             onSubmit={(event) => {
                                 event.preventDefault();
+                                enableTransitionSound();
                                 setIsRunning(true);
                                 setIsStarted(true);
                             }}
@@ -359,6 +372,11 @@ function Home() {
                                 </svg>
                                 {isRunning ? "Session in progress" : "Start focus session"}
                             </button>
+                            {transitionSoundError && (
+                                <p className="phase-sound-error" role="alert">
+                                    {transitionSoundError}
+                                </p>
+                            )}
                         </form>
                     </section>
 
@@ -374,6 +392,7 @@ function Home() {
                         setNoOfCycles={setNoOfCycles}
                         isStarted={isStarted}
                         setIsStarted={setIsStarted}
+                        enableTransitionSound={enableTransitionSound}
                     />
                 </div>
             </div>
