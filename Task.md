@@ -34,7 +34,7 @@ it will only show case users name and pts, no other information will be shown. a
 
 The goal of version 0.2.0 is to transform the existing Pomodoro timer into a study productivity platform with task management, progress tracking, statistics and gamification.
 
-## 1. Todo / Task Management
+## 1. Todo / Task Management ONGOING
 
 - Users can create tasks for their daily study schedule.
 - Each task can be marked as completed or deleted.
