@@ -4,6 +4,7 @@ import Clock from "../components/Clock";
 import { useAuth } from "../context/AuthContext";
 import { formatSecondsAsTime, parseTimeToSeconds } from "../utils/time";
 import { activateTransitionSound } from "../utils/transitionSound";
+import TodoPanel from "../components/todo/TodoPanel";
 
 function Home() {
     const { isAuthenticated, loading: authLoading, logout, user } = useAuth();
@@ -395,6 +396,7 @@ function Home() {
                         enableTransitionSound={enableTransitionSound}
                     />
                 </div>
+                {!authLoading && isAuthenticated && <TodoPanel />}
             </div>
         </main>
     );
