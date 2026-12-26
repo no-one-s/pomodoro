@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { clearGuestTasks, hasGuestTasks } from '../../services/guestTaskService'
+import { clearGuestTasks, getGuestTasks, hasGuestTasks } from '../../services/guestTaskService'
 import { importGuestTasksToAccount } from '../../services/taskMigrationService'
+
+function getGuestTaskFingerprint() {
+    return getGuestTasks().tasks
+        .map(task => task.id)
+        .sort()
+        .join('|')
+}
 
 export default function GuestTaskImportDialog() {
     const { isAuthenticated, user } = useAuth()
@@ -20,8 +27,9 @@ export default function GuestTaskImportDialog() {
         } catch {
             return
         }
-        const dismissed = sessionStorage.getItem(`pomodoro:guest-import-dismissed:${user.id}`)
-        setOpen(hasTasks && dismissed !== 'true')
+        const fingerprint = getGuestTaskFingerprint()
+        const dismissedFingerprint = sessionStorage.getItem(`pomodoro:guest-import-dismissed:${user.id}`)
+        setOpen(hasTasks && dismissedFingerprint !== fingerprint)
     }, [isAuthenticated, user?.id])
 
     useEffect(() => {
@@ -29,7 +37,12 @@ export default function GuestTaskImportDialog() {
     }, [open])
 
     function closeForNow() {
-        if (user?.id) sessionStorage.setItem(`pomodoro:guest-import-dismissed:${user.id}`, 'true')
+        if (user?.id) {
+            sessionStorage.setItem(
+                `pomodoro:guest-import-dismissed:${user.id}`,
+                getGuestTaskFingerprint()
+            )
+        }
         setOpen(false)
     }
 
@@ -41,7 +54,10 @@ export default function GuestTaskImportDialog() {
         try {
             const result = await importGuestTasksToAccount(user.id)
             if (result.failures.length) {
-                setError(`${result.failures.length} task(s) could not be imported. You can retry.`)
+                const detail = result.failures[0]?.error?.message
+                setError(detail
+                    ? `${detail} ${result.failures.length} task(s) could not be imported.`
+                    : `${result.failures.length} task(s) could not be imported. You can retry.`)
             } else {
                 setSuccess('Your guest tasks were imported.')
                 setOpen(false)

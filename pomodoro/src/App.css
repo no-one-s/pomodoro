@@ -10,6 +10,84 @@
     #f7f4ef;
 }
 
+.todo-import-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(37, 40, 46, 0.38);
+  backdrop-filter: blur(3px);
+}
+
+.todo-import-dialog {
+  width: min(520px, 100%);
+  padding: 28px;
+  border: 1px solid #e7dfd5;
+  border-radius: 20px;
+  background: #fffdfa;
+  box-shadow: 0 24px 70px rgba(37, 40, 46, 0.22);
+}
+
+.todo-import-dialog h2 {
+  margin: 0 0 10px;
+  color: #25282e;
+  font-size: 1.35rem;
+  font-weight: 760;
+  line-height: 1.2;
+}
+
+.todo-import-dialog > p {
+  margin: 0 0 22px;
+  color: #6c7078;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.todo-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.todo-import-actions button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid #dcd4c8;
+  border-radius: 10px;
+  background: #fff;
+  color: #34363b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.todo-import-actions button:first-child {
+  border-color: #d85b3b;
+  background: #d85b3b;
+  color: #fff;
+}
+
+.todo-import-actions button:last-child {
+  color: #a33f2b;
+}
+
+.todo-import-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.todo-import-success {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #25282e;
+  color: #fff;
+}
+
 .app-shell::before,
 .app-shell::after {
   content: "";
@@ -1455,6 +1533,23 @@
   .dashboard {
     width: min(100% - 24px, 480px);
     padding-top: 20px;
+  }
+
+  .todo-import-backdrop {
+    align-items: end;
+    padding: 12px;
+  }
+
+  .todo-import-dialog {
+    padding: 22px 18px;
+  }
+
+  .todo-import-actions {
+    flex-direction: column;
+  }
+
+  .todo-import-actions button {
+    width: 100%;
   }
 
   .topbar {
