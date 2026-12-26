@@ -5,7 +5,7 @@ import {
   RouterProvider
 } from 'react-router'
 
-import Home from './pages/Home'
+import Home from './pages/home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ProtectedRoute from './pages/ProtectedRoute'
