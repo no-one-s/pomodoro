@@ -72,6 +72,36 @@ export async function getTasksForDate(
     return data ?? []
 }
 
+// Carry forward prior incomplete tasks once, retaining each task as history.
+export async function carryForwardIncompleteTasks(taskDate) {
+    validateTaskDate(taskDate)
+
+    const { data: incompleteTasks, error: fetchError } = await supabase
+        .from('tasks')
+        .select('id, title')
+        .lt('task_date', taskDate)
+        .eq('status', 'pending')
+
+    if (fetchError) throw fetchError
+    if (!incompleteTasks?.length) return
+
+    const carriedTasks = incompleteTasks.map(task => ({
+        title: task.title,
+        task_date: taskDate,
+        status: 'pending',
+        carried_from_task_id: task.id
+    }))
+
+    const { error: carryError } = await supabase
+        .from('tasks')
+        .upsert(carriedTasks, {
+            onConflict: 'carried_from_task_id',
+            ignoreDuplicates: true
+        })
+
+    if (carryError) throw carryError
+}
+
 // Create a new task
 export async function createTask({ title, taskDate }) {
     const trimmedTitle = validateTitle(title)

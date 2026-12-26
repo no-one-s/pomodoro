@@ -27,6 +27,11 @@ export function AuthProvider({ children }) {
 
             });
 
+        supabase.auth.getSession().then(({ data }) => {
+            setUser(data.session?.user ?? null)
+            setLoading(false)
+        }).catch(() => setLoading(false))
+
         return () => {
             subscription.unsubscribe();
         };

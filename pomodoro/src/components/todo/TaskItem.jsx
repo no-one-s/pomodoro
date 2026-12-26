@@ -65,6 +65,9 @@ export default function TaskItem({
             ) : (
                 <>
                     <span>{task.title}</span>
+                    {task.carried_from_task_id && (
+                        <small className="task-carry-badge">Carried forward</small>
+                    )}
 
                     <button
                         type="button"
@@ -78,7 +81,11 @@ export default function TaskItem({
                     <button
                         type="button"
                         className="task-action task-delete"
-                        onClick={() => onCancel(task.id)}
+                        onClick={() => {
+                            if (window.confirm(`Cancel "${task.title}"?`)) {
+                                onCancel(task.id)
+                            }
+                        }}
                         disabled={disabled}
                     >
                         Delete

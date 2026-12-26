@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { formatSecondsAsTime, parseTimeToSeconds } from "../utils/time";
 import { activateTransitionSound } from "../utils/transitionSound";
 import TodoPanel from "../components/todo/TodoPanel";
+import GuestTaskImportDialog from "../components/todo/GuestTaskImportDialog";
 
 function Home() {
     const { isAuthenticated, loading: authLoading, logout, user } = useAuth();
@@ -148,6 +149,7 @@ function Home() {
 
     return (
         <main className="app-shell">
+            <GuestTaskImportDialog />
             <div className="dashboard">
                 <header className="topbar">
                     <div className="brand">
@@ -158,10 +160,6 @@ function Home() {
                             </svg>
                         </span>
                         Pomodoro
-                    </div>
-                    <div className="topbar-note">
-                        <span className="status-dot" aria-hidden="true" />
-                        Your focus space
                     </div>
                     <nav className="topbar-auth" aria-label="Account">
                         {!authLoading && isAuthenticated ? (
@@ -227,13 +225,7 @@ function Home() {
                 </header>
 
                 <div className="hero">
-                    <section className="intro" aria-labelledby="page-title">
-                        <p className="eyebrow">Make time feel intentional</p>
-                        <h1 id="page-title">Focus deeply.<br /><span>Rest fully.</span></h1>
-                        <p className="intro-copy">
-                            A calm, simple timer for your best work. Set your rhythm,
-                            start a session, and let the rest fade away.
-                        </p>
+                    <section className="intro" aria-label="Pomodoro timer">
 
                         <form
                             className="setup-card"
@@ -244,14 +236,6 @@ function Home() {
                                 setIsStarted(true);
                             }}
                         >
-                            <div className="setup-heading">
-                                <div>
-                                    <h2>Set your rhythm</h2>
-                                    <p>Choose how long you want to focus and rest.</p>
-                                </div>
-                                <span className="setup-badge">Custom timer</span>
-                            </div>
-
                             <div className="break-mode-row">
                                 <span className="break-mode-label">Break schedule</span>
                                 <div className="break-mode-switch" role="group" aria-label="Break schedule">
@@ -396,7 +380,7 @@ function Home() {
                         enableTransitionSound={enableTransitionSound}
                     />
                 </div>
-                {!authLoading && isAuthenticated && <TodoPanel />}
+                {!authLoading && <TodoPanel />}
             </div>
         </main>
     );
